@@ -1,4 +1,3 @@
-import React from 'react';
 import { Heart, Award, Users, Clock } from 'lucide-react';
 
 const About = () => {
