@@ -1,0 +1,3 @@
+# Send every path to the app, so React Router can show the right page
+# when someone opens or refreshes a link like /about or /contact.
+/*    /index.html   200
