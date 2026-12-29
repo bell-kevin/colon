@@ -1,8 +1,9 @@
 import { html, heading, invitation, icon } from '../layout.mjs';
+import { picture } from '../pictures.mjs';
 
-const row = (root, path, picture, title, text) => html`
+const row = (root, path, drawing, title, text) => html`
 <article class="service-row">
-  <img src="${root}images/${picture}.svg" alt="" width="800" height="520"${picture === 'water' ? '' : ' loading="lazy"'}>
+  ${picture(drawing)}
   <div>
     <h2>${title}</h2>
     ${text}

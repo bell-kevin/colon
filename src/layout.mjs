@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { site, menu } from './site.mjs';
 
 /** Join a template literal, leaving out empty values and joining lists. */
@@ -12,6 +13,7 @@ export const escape = (text) =>
   String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const icons = {
+  colors: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/>',
   phone: '<path d="M6.6 3.5 9 3l2 4.6-2 1.6a12.5 12.5 0 0 0 5.8 5.8l1.6-2 4.6 2-.5 2.4a2.6 2.6 0 0 1-2.7 2.1A15.8 15.8 0 0 1 4.5 6.2a2.6 2.6 0 0 1 2.1-2.7Z"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>',
   pin: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -22,7 +24,7 @@ const icons = {
 export const icon = (name) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons[name]}</svg>`;
 
-const mark = `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="#0d3b44"/><path fill="#8fc0bd" d="m7 27 9-12 5 6 5-9 15 15Z"/><path fill="none" stroke="#fbd9bd" stroke-width="2.6" stroke-linecap="round" d="M10 31.5c3.5-2.4 7-2.4 10.5 0s7 2.4 10.5 0 5-2.2 7-1.6M15 38c3-2 6-2 9 0s6 2 9 0"/></svg>`;
+const mark = `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="var(--mark)"/><path fill="#8fc0bd" d="m7 27 9-12 5 6 5-9 15 15Z"/><path fill="none" stroke="#fbd9bd" stroke-width="2.6" stroke-linecap="round" d="M10 31.5c3.5-2.4 7-2.4 10.5 0s7 2.4 10.5 0 5-2.2 7-1.6M15 38c3-2 6-2 9 0s6 2 9 0"/></svg>`;
 
 export const callButton = (style = 'solid') =>
   html`<a class="button ${style}" href="${site.phoneLink}">${icon('phone')}Call ${site.phone}</a>`;
@@ -57,6 +59,19 @@ const links = (root, current) =>
     ([path, label]) =>
       html`<li><a href="${root}${path}"${current === path ? ' aria-current="page"' : current.startsWith(path) ? ' class="here"' : ''}>${label}</a></li>`,
   );
+
+// Runs before anything is drawn, so a visitor who picked light or dark colors
+// never sees the other ones first. Without it, the page follows the device.
+const early = `document.documentElement.classList.add('js');try{const t=localStorage.getItem('inside-tract-colors');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}`;
+const earlyHash = createHash('sha256').update(early).digest('base64');
+
+/** The choice between light, dark and the device's own setting. It needs the script, so it is hidden without it. */
+const colorChoice = (name) =>
+  html`<fieldset class="colors"><legend>Colors</legend><div>${[
+    ['auto', 'Auto'],
+    ['light', 'Light'],
+    ['dark', 'Dark'],
+  ].map(([value, label]) => html`<label><input type="radio" name="${name}" value="${value}"${value === 'auto' ? ' checked' : ''}><span>${label}</span></label>`)}</div><p>Auto follows your device.</p></fieldset>`;
 
 const structuredData = (base) =>
   JSON.stringify({
@@ -98,7 +113,7 @@ export const layout = (page, { root, base, content }) => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src https://formspree.io; form-action https://formspree.io; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self' 'sha256-${earlyHash}'; connect-src https://formspree.io; form-action https://formspree.io; base-uri 'none'">
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(page.description)}">
 ${page.hidden ? '<meta name="robots" content="noindex">' : html`<link rel="canonical" href="${url}">`}
@@ -113,6 +128,8 @@ ${page.hidden ? '<meta name="robots" content="noindex">' : html`<link rel="canon
 <meta property="og:image:alt" content="Mountains at first light over still water, with the name and phone number of ${site.name}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d3b44">
+<meta name="color-scheme" content="light dark">
+<script>${early}</script>
 <link rel="icon" href="${root}images/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${root}images/icon-180.png">
 <link rel="preload" href="${root}fonts/petrona.woff2" as="font" type="font/woff2" crossorigin>
@@ -127,9 +144,13 @@ ${page.path === '' && html`<script type="application/ld+json">${structuredData(b
     <a class="brand" href="${root || './'}"${page.path === '' ? ' aria-current="page"' : ''}>${mark}<span><strong>${site.shortName}</strong> <span class="brand-long">${site.name}</span></span></a>
     <nav class="wide-menu" aria-label="Main"><ul>${links(root, page.path)}</ul></nav>
     <a class="button solid top-call" href="${site.phoneLink}">${icon('phone')}${site.phone}</a>
+    <details class="color-menu">
+      <summary aria-label="Colors">${icon('colors')}</summary>
+      ${colorChoice('colors')}
+    </details>
     <details class="small-menu">
       <summary>Menu</summary>
-      <nav aria-label="Main"><ul>${links(root, page.path)}</ul></nav>
+      <div><nav aria-label="Main"><ul>${links(root, page.path)}</ul></nav>${colorChoice('menu-colors')}</div>
     </details>
   </div>
 </header>
@@ -165,6 +186,7 @@ ${content}
   <a href="${site.phoneLink}">${icon('phone')}Call</a>
   <a href="${root}contact/#form">${icon('mail')}Request a visit</a>
 </nav>
+<script src="${root}colors.js" defer></script>
 ${page.script && html`<script src="${root}${page.script}" defer></script>`}
 </body>
 </html>

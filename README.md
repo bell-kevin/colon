@@ -35,7 +35,14 @@ npm run check   # check the built site's links, titles and wording
 | The words on a page | the page's file in `src/pages/` |
 | Links to health sources | `src/sources.mjs` |
 | Colors, type and spacing | `src/styles.css` |
-| The mountains at the top | `scripts/draw-hero.mjs`, then `npm run draw` |
+| The mountains at the top, by day and by night | `scripts/draw-hero.mjs`, then `npm run draw` |
+| The drawing for each service | `src/pictures.mjs` |
+
+### Light and dark colors
+
+The site follows the visitor's device by default. They can also pick light or dark, with the round button at the top or inside the menu on a phone, and their browser remembers the pick.
+
+Both sets of colors are at the top of `src/styles.css`, and the dark ones are written once: the build repeats them for devices that are set to dark. `src/colors.js` handles the pick, and a short script in `src/layout.mjs` applies it before the page is drawn, so the wrong colors never flash. With JavaScript turned off, the choice is hidden and the site follows the device.
 
 ### Wording about health
 

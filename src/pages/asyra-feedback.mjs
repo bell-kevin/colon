@@ -1,4 +1,5 @@
 import { html, heading, invitation } from '../layout.mjs';
+import { picture } from '../pictures.mjs';
 import { sourceList } from '../sources.mjs';
 
 export default {
@@ -9,7 +10,7 @@ export default {
   content: ({ root }) => html`
 ${heading(root, 'Asyra bioenergetic feedback', "A painless reading of your skin's electrical response, taken while you hold sensors.", ['services/', 'Services'])}
 <div class="wrap article">
-  <div class="article-side"><img class="article-art" src="${root}images/sensors.svg" alt="" width="800" height="520"></div>
+  <div class="article-side">${picture('sensors', 'article-art')}</div>
   <div class="prose">
     <h2>What happens</h2>
     <p>You hold sensors while the Asyra takes its readings. Nothing breaks the skin, and it does not hurt. Lori then goes through the readout with you.</p>
