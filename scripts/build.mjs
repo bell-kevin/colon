@@ -1,5 +1,5 @@
 // Builds the whole site into dist/. Needs Node only, no packages.
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layout } from '../src/layout.mjs';
@@ -28,7 +28,16 @@ const dist = join(here, 'dist');
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(join(here, 'public'), dist, { recursive: true });
-await cp(join(here, 'src/styles.css'), join(dist, 'styles.css'));
+
+// The dark colors are written once in styles.css, for visitors who pick them.
+// Repeat them here for devices that are set to dark.
+const styles = await readFile(join(here, 'src/styles.css'), 'utf8');
+const dark = styles.match(/@media screen \{\s*:root\[data-theme="dark"\] (\{[^}]*\})\s*\}\n/);
+if (!dark) throw new Error('styles.css has no dark colors');
+const followDevice = `@media screen and (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) ${dark[1]}\n}\n`;
+await writeFile(join(dist, 'styles.css'), styles.replace(dark[0], (block) => block + followDevice));
+
+await cp(join(here, 'src/colors.js'), join(dist, 'colors.js'));
 await cp(join(here, 'src/form.js'), join(dist, 'form.js'));
 
 for (const page of pages) {

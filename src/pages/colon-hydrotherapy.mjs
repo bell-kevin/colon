@@ -1,5 +1,6 @@
 import { html, heading, invitation } from '../layout.mjs';
 import { quote } from './reviews.mjs';
+import { picture } from '../pictures.mjs';
 import { sourceList } from '../sources.mjs';
 
 export default {
@@ -10,7 +11,7 @@ export default {
   content: ({ root }) => html`
 ${heading(root, 'Colon hydrotherapy', 'Filtered water is used to rinse the large intestine. You may also hear it called a colonic or colonic irrigation.', ['services/', 'Services'])}
 <div class="wrap article">
-  <div class="article-side"><img class="article-art" src="${root}images/water.svg" alt="" width="800" height="520">${quote('kt')}</div>
+  <div class="article-side">${picture('water', 'article-art')}${quote('kt')}</div>
   <div class="prose">
     <h2>What happens</h2>
     <p>Before your first session you fill in a health questionnaire. Sessions take place in a private, comfortable room with modern, sanitary equipment.</p>

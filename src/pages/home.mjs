@@ -1,5 +1,6 @@
 import { site } from '../site.mjs';
 import { html, icon, callButton, askButton, invitation } from '../layout.mjs';
+import { picture } from '../pictures.mjs';
 import { quote } from './reviews.mjs';
 
 export default {
@@ -10,7 +11,7 @@ export default {
     'Private colon hydrotherapy sessions in Ogden, Utah with Lori Underwood, a colon hydrotherapist for more than 20 years. Call (801) 479-5616 for an appointment.',
   content: ({ root }) => html`
 <section class="hero">
-  <img class="hero-art" src="${root}images/hero.svg" alt="" width="2000" height="1000" fetchpriority="high">
+  <div class="hero-art"></div>
   <div class="wrap hero-text">
     <h1>Private, comfortable colon hydrotherapy in Ogden</h1>
     <p class="lead">Lori Underwood has been a colon hydrotherapist for more than 20 years. Your comfort and privacy come first at every visit.</p>
@@ -46,17 +47,17 @@ export default {
     <h2>Services</h2>
     <div class="cards">
       <article class="card feature">
-        <img src="${root}images/water.svg" alt="" width="800" height="520" loading="lazy">
+        ${picture('water')}
         <div><h3><a href="${root}services/colon-hydrotherapy/">Colon hydrotherapy</a></h3>
         <p>The main service here. Filtered water is used to rinse the large intestine, in a private room.</p></div>
       </article>
       <article class="card">
-        <img src="${root}images/foot-bath.svg" alt="" width="800" height="520" loading="lazy">
+        ${picture('foot-bath')}
         <div><h3><a href="${root}services/ionic-foot-bath/">Ionic foot bath</a></h3>
         <p>About 30 minutes with your feet in salted water, then an aromatherapy foot rub.</p></div>
       </article>
       <article class="card">
-        <img src="${root}images/sensors.svg" alt="" width="800" height="520" loading="lazy">
+        ${picture('sensors')}
         <div><h3><a href="${root}services/asyra-feedback/">Asyra feedback</a></h3>
         <p>A painless reading of your skin's electrical response while you hold sensors. It is not a medical test.</p></div>
       </article>

@@ -1,4 +1,5 @@
 import { html, heading, invitation } from '../layout.mjs';
+import { picture } from '../pictures.mjs';
 import { sourceList } from '../sources.mjs';
 
 export default {
@@ -9,7 +10,7 @@ export default {
   content: ({ root }) => html`
 ${heading(root, 'Ionic foot bath', 'A quiet half hour with your feet in salted water, followed by a foot rub.', ['services/', 'Services'])}
 <div class="wrap article">
-  <div class="article-side"><img class="article-art" src="${root}images/foot-bath.svg" alt="" width="800" height="520"></div>
+  <div class="article-side">${picture('foot-bath', 'article-art')}</div>
   <div class="prose">
     <h2>What happens</h2>
     <p>You rest your feet in a bath of water with Himalayan pink salt while a low electrical current runs through the water. It takes about 30 minutes.</p>
